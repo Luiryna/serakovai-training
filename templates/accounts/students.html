@@ -14,7 +14,7 @@
 {% endif %}
 
 <h2>Новый ученик</h2>
-<form method="post" class="form-narrow" novalidate>
+<form method="post" class="form-row" novalidate>
   {% csrf_token %}
   {% for field in form %}
   <div class="field">
@@ -24,22 +24,22 @@
     {% if field.help_text and not field.errors %}<div class="help">{{ field.help_text }}</div>{% endif %}
   </div>
   {% endfor %}
-  <button class="btn" type="submit">Добавить ученика</button>
+  <div class="field field-action"><button class="btn" type="submit">Добавить ученика</button></div>
 </form>
 
 <h2>Ученики</h2>
 {% if students %}
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Ученик</th><th>Логин</th>{% if user.is_superuser %}<th>Наставник</th>{% endif %}<th>Последний вход</th><th>Действия</th></tr></thead>
+  <thead><tr><th>Ученик</th><th>Логин</th>{% if user.is_superuser %}<th>Наставник</th>{% endif %}<th>Последний вход</th><th><span class="visually-hidden">Действия</span></th></tr></thead>
   <tbody>
   {% for student in students %}
     <tr>
-      <td>{{ student.display_name }}{% if not student.is_active %} <span class="chip back">отключён</span>{% endif %}{% if student.must_change_password %} <span class="chip wait">временный пароль</span>{% endif %}</td>
-      <td>{{ student.username }}</td>
+      <td><strong>{{ student.display_name }}</strong>{% if not student.is_active %} <span class="chip back">отключён</span>{% endif %}{% if student.must_change_password %} <span class="chip wait">временный пароль</span>{% endif %}</td>
+      <td class="nowrap">{{ student.username }}</td>
       {% if user.is_superuser %}<td>{{ student.mentor.display_name|default:"не назначен" }}</td>{% endif %}
-      <td>{{ student.last_login|date:"d.m.Y H:i"|default:"ещё не входил" }}</td>
-      <td>
+      <td class="nowrap">{{ student.last_login|date:"d.m.Y H:i"|default:"ещё не входил" }}</td>
+      <td class="actions">
         <div class="row">
           <form method="post" action="{% url 'student_reset_password' student.pk %}">{% csrf_token %}<button class="btn ghost small" type="submit">Новый пароль</button></form>
           <form method="post" action="{% url 'student_toggle_active' student.pk %}">{% csrf_token %}<button class="btn ghost small" type="submit">{% if student.is_active %}Отключить{% else %}Включить{% endif %}</button></form>

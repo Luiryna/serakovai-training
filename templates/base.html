@@ -7,35 +7,43 @@
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap">
+{# Шапка в два яруса: сверху название и пользователь, ниже разделы. Разделы прилипают к верху при прокрутке. #}
+<header class="site-header{% if not user.is_authenticated or user.must_change_password %} solo{% endif %}">
+  <div class="wrap topbar">
     <a class="brand" href="{% url 'home' %}">ПРАКТИКУМ</a>
-    {% if user.is_authenticated and not user.must_change_password %}
-    <nav class="nav" aria-label="Разделы сайта">
-      {% with name=request.resolver_match.url_name %}
-      {% if user.is_mentor %}
-        <a href="{% url 'mentor_dashboard' %}" {% if name == 'mentor_dashboard' or name == 'mentor_student' or name == 'mentor_week' %}aria-current="page"{% endif %}>Ученики</a>
-      {% endif %}
-      <a href="{% url 'plan' %}" {% if name == 'plan' or name == 'week' %}aria-current="page"{% endif %}>Программа</a>
-      <a href="{% url 'reference_list' %}" {% if name == 'reference_list' or name == 'reference' %}aria-current="page"{% endif %}>Справка</a>
-      <a href="{% url 'materials' %}" {% if name == 'materials' %}aria-current="page"{% endif %}>Материалы</a>
-      <a href="{% url 'trainers' %}" {% if name == 'trainers' %}aria-current="page"{% endif %}>Тренажёры</a>
-      {% if user.is_mentor %}
-        <a href="{% url 'students' %}" {% if name == 'students' %}aria-current="page"{% endif %}>Учётные записи</a>
-        <a href="{% url 'admin:index' %}">Управление курсом</a>
-      {% endif %}
-      {% endwith %}
-    </nav>
-    {% endif %}
     {% if user.is_authenticated %}
     <div class="account">
-      <span>{{ user.display_name }} · {{ user.role_label }}</span>
-      <a href="{% url 'password_change' %}">Пароль</a>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkish" type="submit">Выйти</button></form>
+      <span class="avatar" aria-hidden="true">{% if user.first_name or user.last_name %}{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}{% else %}{{ user.username|slice:":1" }}{% endif %}</span>
+      <span class="who"><span class="who-name">{{ user.display_name }}</span><span class="who-role">{{ user.role_label }}</span></span>
+      <span class="account-links">
+        <a class="account-link" href="{% url 'password_change' %}"{% if request.resolver_match.url_name == 'password_change' %} aria-current="page"{% endif %}>Пароль</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="account-link" type="submit">Выйти</button></form>
+      </span>
     </div>
     {% endif %}
   </div>
 </header>
+{% if user.is_authenticated and not user.must_change_password %}
+<nav class="tabs-bar" aria-label="Разделы сайта">
+  <div class="wrap">
+    <div class="tabs">
+      {% with name=request.resolver_match.url_name %}
+      {% if user.is_mentor %}
+        <a href="{% url 'mentor_dashboard' %}" data-label="Ученики" {% if name == 'mentor_dashboard' or name == 'mentor_student' or name == 'mentor_week' %}aria-current="page"{% endif %}>Ученики</a>
+      {% endif %}
+      <a href="{% url 'plan' %}" data-label="Программа" {% if name == 'plan' or name == 'week' %}aria-current="page"{% endif %}>Программа</a>
+      <a href="{% url 'reference_list' %}" data-label="Справка" {% if name == 'reference_list' or name == 'reference' %}aria-current="page"{% endif %}>Справка</a>
+      <a href="{% url 'materials' %}" data-label="Материалы" {% if name == 'materials' %}aria-current="page"{% endif %}>Материалы</a>
+      <a href="{% url 'trainers' %}" data-label="Тренажёры" {% if name == 'trainers' %}aria-current="page"{% endif %}>Тренажёры</a>
+      {% if user.is_mentor %}
+        <a href="{% url 'students' %}" data-label="Учётные записи" {% if name == 'students' %}aria-current="page"{% endif %}>Учётные записи</a>
+        <a class="tab-aside" href="{% url 'admin:index' %}" data-label="Управление курсом">Управление курсом</a>
+      {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</nav>
+{% endif %}
 <main>
   <div class="wrap">
     {% if messages %}

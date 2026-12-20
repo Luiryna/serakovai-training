@@ -1,4 +1,5 @@
 import os
+import re
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -42,6 +43,24 @@ def plan(request):
     return render(request, "course/plan.html", {"outline": outline, "summary": summary})
 
 
+def answer_layout(labels):
+    """Как расставить поля ответа, чтобы они стояли ровно.
+
+    Длинные вопросы идут списком: вопрос слева, поле справа. Много коротких подписей идут плиткой.
+    Если подписи повторяются по кругу («кадр · car», «кадр · bus», «кадр · truck»),
+    в ряду столько полей, сколько подписей в круге: одна строка — один кадр.
+    """
+    if len(labels) < 5 or max(len(label) for label in labels) > 24:
+        return "list", 0
+    tails = [re.split(r" · |: |, ", label)[-1] for label in labels]
+    for period in range(2, 7):
+        if len(labels) % period or len(labels) == period or len(set(tails[:period])) != period:
+            continue
+        if all(tail == tails[index % period] for index, tail in enumerate(tails)):
+            return "tiles", period
+    return "tiles", 0
+
+
 def task_cards(tasks, latest, viewer_is_mentor):
     """Задания недели вместе с последним ответом, готовые для шаблона."""
     cards = []
@@ -57,8 +76,10 @@ def task_cards(tasks, latest, viewer_is_mentor):
                 "verdict": verdict if show_items else None,
             })
         show_score = submission is not None and submission.total and (viewer_is_mentor or task.feedback != task.Feedback.HIDDEN)
-        compact = bool(fields) and all(len(item["field"].label) <= 40 and item["field"].kind == "number" for item in fields)
-        cards.append({"task": task, "submission": submission, "fields": fields, "show_score": show_score, "compact": compact})
+        layout, cols = answer_layout([item["field"].label for item in fields])
+        numeric = bool(fields) and all(item["field"].kind == "number" for item in fields)
+        cards.append({"task": task, "submission": submission, "fields": fields, "show_score": show_score,
+                      "layout": layout, "cols": cols, "numeric": numeric})
     return cards
 
 

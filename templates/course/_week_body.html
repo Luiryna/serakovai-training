@@ -1,7 +1,7 @@
 {% load course_tags %}
 {# Текст недели: общий для страницы ученика и для страницы проверки. Нужны week, outline, steps, links. #}
 {% if week.need %}
-<p class="label">Понадобится <span class="muted" style="float:right">Около {{ week.hours }} {{ week.hours|ru_plural:"часа,часов,часов" }}</span></p>
+<p class="label">Понадобится</p>
 <p class="need">{{ week.need|ctext:outline }}</p>
 {% endif %}
 

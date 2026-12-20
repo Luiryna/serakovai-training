@@ -9,14 +9,14 @@
 {% if queue %}
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Ученик</th><th>Неделя</th><th>Сдано</th><th></th></tr></thead>
+  <thead><tr><th>Ученик</th><th>Неделя</th><th>Сдано</th><th><span class="visually-hidden">Действие</span></th></tr></thead>
   <tbody>
   {% for item in queue %}
     <tr>
-      <td>{{ item.student.display_name }}</td>
+      <td class="nowrap">{{ item.student.display_name }}</td>
       <td>{{ item.week_number }}. {{ item.week.title }}</td>
-      <td>{{ item.submitted_at|date:"d.m.Y H:i" }}</td>
-      <td><a class="btn small" href="{% url 'mentor_week' item.student.pk item.week.slug %}">Проверить</a></td>
+      <td class="nowrap">{{ item.submitted_at|date:"d.m.Y H:i" }}</td>
+      <td class="actions"><a class="btn small" href="{% url 'mentor_week' item.student.pk item.week.slug %}">Проверить</a></td>
     </tr>
   {% endfor %}
   </tbody>
@@ -30,17 +30,17 @@
 {% if rows %}
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Ученик</th>{% if user.is_superuser %}<th>Наставник</th>{% endif %}<th>Принято</th><th>Сейчас</th><th>Часов</th><th>Последнее действие</th></tr></thead>
+  <thead><tr><th>Ученик</th>{% if user.is_superuser %}<th>Наставник</th>{% endif %}<th>Принято</th><th>Сейчас</th><th class="num">Часов</th><th>Последнее действие</th></tr></thead>
   <tbody>
   {% for row in rows %}
     <tr>
-      <td><a href="{% url 'mentor_student' row.student.pk %}"><strong>{{ row.student.display_name }}</strong></a></td>
+      <td class="nowrap"><a href="{% url 'mentor_student' row.student.pk %}"><strong>{{ row.student.display_name }}</strong></a></td>
       {% if user.is_superuser %}<td>{{ row.student.mentor.display_name|default:"не назначен" }}</td>{% endif %}
-      <td style="min-width:150px">{{ row.summary.accepted }} из {{ row.summary.total }}
+      <td class="cell-progress">{{ row.summary.accepted }} из {{ row.summary.total }}
         <div class="progress-bar"><span style="width: {{ row.summary.percent }}%"></span></div></td>
       <td>{% if row.summary.current %}Неделя {{ row.summary.current.number }}. {{ row.summary.current.title }}{% else %}Курс пройден{% endif %}</td>
-      <td>{{ row.summary.hours|floatformat:"-1" }}</td>
-      <td>{{ row.summary.last_activity|date:"d.m.Y H:i"|default:"ещё не начинал" }}</td>
+      <td class="num">{{ row.summary.hours|floatformat:"-1" }}</td>
+      <td class="nowrap">{{ row.summary.last_activity|date:"d.m.Y H:i"|default:"ещё не начинал" }}</td>
     </tr>
   {% endfor %}
   </tbody>

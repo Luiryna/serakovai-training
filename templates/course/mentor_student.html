@@ -5,7 +5,7 @@
 <div class="crumbs"><a href="{% url 'mentor_dashboard' %}">Ученики</a></div>
 <h1>{{ student.display_name }}</h1>
 <div class="box grey">
-  <div class="row spread">
+  <div class="summary-line">
     <strong>Принято недель: {{ summary.accepted }} из {{ summary.total }}</strong>
     <span class="muted small">На проверке: {{ summary.waiting }} · Записано часов: {{ summary.hours|floatformat:"-1" }} · Логин: {{ student.username }}</span>
   </div>
@@ -18,8 +18,7 @@
   {% for week in module.week_list %}
   <a href="{% url 'mentor_week' student.pk week.slug %}">
     <span class="t"><span class="n">{{ week.number|pad2 }}</span>{{ week.title }}</span>
-    <span class="chip {{ week.status|status_class }}">{{ week.status_label }}</span>
-    {% if week.student_progress.hours_spent %}<span class="muted small">{{ week.student_progress.hours_spent|floatformat:"-1" }} ч</span>{% endif %}
+    <span class="s"><span class="chip {{ week.status|status_class }}">{{ week.status_label }}</span>{% if week.student_progress.hours_spent %}<span class="muted small">{{ week.student_progress.hours_spent|floatformat:"-1" }} ч</span>{% endif %}</span>
   </a>
   {% endfor %}
 </div>

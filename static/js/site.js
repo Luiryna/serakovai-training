@@ -35,6 +35,13 @@
     });
   });
 
+  // На узком экране строка разделов листается: открытый раздел должен быть виден сразу.
+  var tabs = document.querySelector(".tabs");
+  var currentTab = tabs && tabs.querySelector('[aria-current="page"]');
+  if (currentTab && tabs.scrollWidth > tabs.clientWidth) {
+    tabs.scrollLeft = currentTab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - currentTab.offsetWidth) / 2;
+  }
+
   // Кнопка «Скопировать» у команд.
   document.querySelectorAll("[data-copy]").forEach(function (button) {
     button.addEventListener("click", function () {

@@ -4,18 +4,20 @@
 <h1>Материалы</h1>
 <p class="lead">Файлы для заданий: кадры, разметка, заготовки программ и инструменты проверки. Скачайте комплект один раз и распакуйте в отдельную папку.</p>
 {% if materials %}
+<div class="table-wrap">
 <table>
-  <thead><tr><th>Материал</th><th>Что внутри</th><th></th></tr></thead>
+  <thead><tr><th>Материал</th><th>Что внутри</th><th><span class="visually-hidden">Скачать</span></th></tr></thead>
   <tbody>
   {% for material in materials %}
     <tr>
-      <td><strong>{{ material.title }}</strong><br><span class="muted small">{{ material.filename }} · {{ material.file.size|filesizeformat }}</span></td>
+      <td class="nowrap"><strong>{{ material.title }}</strong><br><span class="muted small">{{ material.filename }} · {{ material.file.size|filesizeformat }}</span></td>
       <td>{{ material.description|linebreaksbr }}</td>
-      <td><a class="btn small" href="{% url 'material_download' material.pk %}">Скачать</a></td>
+      <td class="actions"><a class="btn small" href="{% url 'material_download' material.pk %}">Скачать</a></td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="muted">Материалы ещё не загружены. Администратор добавляет их в разделе «Управление курсом».</p>
 {% endif %}

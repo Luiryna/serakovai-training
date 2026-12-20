@@ -4,12 +4,12 @@
 {% block content %}
 <div class="crumbs"><a href="{% url 'mentor_dashboard' %}">Ученики</a> / <a href="{% url 'mentor_student' student.pk %}">{{ student.display_name }}</a></div>
 <div class="week-title"><span class="n">{{ week.number|pad2 }}</span><h1>{{ week.title }}</h1></div>
-<p>
+<div class="meta-row">
   {% if progress %}<span class="chip {{ progress.status|status_class }}">{{ progress.get_status_display }}</span>
     <span class="muted small">{% if progress.submitted_at %}Сдано {{ progress.submitted_at|date:"d.m.Y H:i" }} · {% endif %}{% if progress.hours_spent %}Часов: {{ progress.hours_spent|floatformat:"-1" }} · {% endif %}Изменено {{ progress.updated_at|date:"d.m.Y H:i" }}</span>
   {% else %}<span class="chip">Не начато</span>{% endif %}
-  · <a href="{{ week.get_absolute_url }}">Открыть текст недели</a>
-</p>
+  <a href="{{ week.get_absolute_url }}">Открыть текст недели</a>
+</div>
 
 {% if progress.student_note %}
 <div class="box blue"><p class="label">Заметка ученика</p><p>{{ progress.student_note|linebreaksbr }}</p></div>
@@ -48,7 +48,7 @@
       {% if card.show_score %}<p class="score">Верно {{ submission.correct }} из {{ submission.total }}.</p>{% endif %}
       <div class="table-wrap">
       <table>
-        <thead><tr><th>Вопрос</th><th>Ответ ученика</th><th>Ключ</th><th></th></tr></thead>
+        <thead><tr><th>Вопрос</th><th>Ответ ученика</th><th>Ключ</th><th><span class="visually-hidden">Верно ли</span></th></tr></thead>
         <tbody>
         {% for item in card.fields %}
           <tr>

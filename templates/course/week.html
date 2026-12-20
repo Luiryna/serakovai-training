@@ -8,9 +8,13 @@
 <div class="week-title"><span class="n">{{ week.number|pad2 }}</span><h1>{{ week.title }}</h1></div>
 <p class="lead">{{ week.lead|ctext:outline }}</p>
 
+<div class="meta-row">
+  {% if is_student and progress %}<span class="chip {{ progress.status|status_class }}">{{ progress.get_status_display }}</span>{% endif %}
+  <span class="chip">около {{ week.hours }} {{ week.hours|ru_plural:"часа,часов,часов" }}</span>
+  {% if is_student and progress.reviewed_at %}<span class="muted small">Проверил {{ progress.reviewed_by.display_name|default:"наставник" }}, {{ progress.reviewed_at|date:"d.m.Y" }}</span>{% endif %}
+</div>
+
 {% if is_student and progress %}
-<p><span class="chip {{ progress.status|status_class }}">{{ progress.get_status_display }}</span>
-  {% if progress.reviewed_at %}<span class="muted small">Проверил {{ progress.reviewed_by.display_name|default:"наставник" }}, {{ progress.reviewed_at|date:"d.m.Y" }}</span>{% endif %}</p>
 {% if progress.mentor_comment %}
 <div class="box {% if progress.status == 'returned' %}orange{% else %}grey{% endif %}">
   <p class="label{% if progress.status == 'returned' %} accent{% endif %}">Комментарий наставника</p>
@@ -41,8 +45,8 @@
 <div class="cmd"><code>{{ command }}</code><button type="button" data-copy="{{ command }}">Скопировать</button></div>
 {% endfor %}
 
-{% if week.note %}<div class="box grey" style="margin-top:12px">{{ week.note|ctext:outline }}</div>{% endif %}
-{% if week.extra %}<div class="prose" style="margin-top:12px">{{ week.extra|cmarkdown:outline }}</div>{% endif %}
+{% if week.note %}<div class="box grey" style="margin-top:14px">{{ week.note|ctext:outline }}</div>{% endif %}
+{% if week.extra %}<div class="prose" style="margin-top:14px">{{ week.extra|cmarkdown:outline }}</div>{% endif %}
 
 <p class="label accent">{% if week.is_show and week.module.show_title %}Показ модуля / {{ week.module.show_title }}{% else %}Что сдать{% endif %}</p>
 <p><strong>{{ week.due|ctext:outline }}</strong></p>
@@ -75,10 +79,11 @@
   <form method="post" action="{% url 'task_submit' task.id %}"{% if task.kind == 'report' %} enctype="multipart/form-data"{% endif %}>
     {% csrf_token %}
     {% if task.kind == 'fields' %}
-      <div class="answers{% if card.compact %} compact{% endif %}">
+      <div class="answers {{ card.layout }}{% if card.numeric %} numeric{% endif %}{% if card.cols %} cols{% endif %}"{% if card.cols %} style="--cols: {{ card.cols }}"{% endif %}>
       {% for item in card.fields %}
         <div class="answer">
           <label for="f-{{ task.id }}-{{ item.field.key }}">{{ item.field.label }}</label>
+          <div class="answer-input">
           {% if item.field.kind == 'choice' %}
             <select id="f-{{ task.id }}-{{ item.field.key }}" name="f_{{ item.field.key }}"{% if locked %} disabled{% endif %}>
               <option value="">выберите</option>
@@ -88,6 +93,7 @@
             <input type="text" id="f-{{ task.id }}-{{ item.field.key }}" name="f_{{ item.field.key }}" value="{{ item.value }}"{% if item.field.kind == 'number' %} inputmode="decimal"{% endif %} autocomplete="off"{% if locked %} disabled{% endif %}>
           {% endif %}
           {% if item.verdict is True %}<span class="mark ok" title="Верно">✓</span>{% elif item.verdict is False %}<span class="mark bad" title="Неверно">✗</span>{% else %}<span></span>{% endif %}
+          </div>
         </div>
       {% endfor %}
       </div>
@@ -129,14 +135,14 @@
       <p>Неделя принята{% if progress.hours_spent %}. Записано часов: {{ progress.hours_spent|floatformat:"-1" }}{% endif %}.</p>
     {% endif %}
   {% else %}
-    <div class="row" style="align-items:flex-start">
+    <div class="submit-fields">
       <div class="field">
         <label for="hours_spent">Потрачено часов</label>
-        <input type="text" id="hours_spent" name="hours_spent" inputmode="decimal" size="6" value="{{ progress.hours_spent|default_if_none:''|floatformat:'-1' }}">
+        <input type="text" id="hours_spent" name="hours_spent" inputmode="decimal" value="{{ progress.hours_spent|default_if_none:''|floatformat:'-1' }}">
       </div>
-      <div class="field" style="flex:1; min-width:240px">
+      <div class="field">
         <label for="student_note">Заметка для наставника</label>
-        <textarea id="student_note" name="student_note" style="min-height:64px">{{ progress.student_note|default:"" }}</textarea>
+        <textarea id="student_note" name="student_note">{{ progress.student_note|default:"" }}</textarea>
       </div>
     </div>
     {% if missing %}<p class="small muted">Чтобы сдать неделю, ответьте на обязательные задания: {% for task in missing %}«{{ task.title }}»{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}

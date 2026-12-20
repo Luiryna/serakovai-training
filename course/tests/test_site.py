@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import EDITORS_GROUP, User
-from course import services
+from course import services, views
 from course.models import Module, Reference, Step, StepCheck, Submission, Task, TaskField, Week, WeekProgress
 from course.transfer import export_course, import_course
 
@@ -374,3 +374,22 @@ class AdminTests(SiteCase):
         page = self.client.get(reverse("week", args=["new-topic"])).content.decode()
         self.assertIn("Единственный шаг", page)
         self.assertIn("Новая тема", self.client.get(reverse("plan")).content.decode())
+
+
+class AnswerLayoutTests(SiteCase):
+    def test_long_questions_go_as_a_list(self):
+        self.assertEqual(views.answer_layout(["Сколько строк данных в train.csv?", "Всего car", "Всего bus", "Всего truck"]), ("list", 0))
+        self.assertEqual(views.answer_layout(["Очень длинный вопрос, который не помещается над полем"] * 6), ("list", 0))
+
+    def test_repeating_short_labels_form_rows(self):
+        labels = [f"s0{frame}.png · {name}" for frame in range(1, 5) for name in ("car", "bus", "truck")]
+        self.assertEqual(views.answer_layout(labels), ("tiles", 3))
+
+    def test_short_labels_without_pattern_fill_the_width(self):
+        self.assertEqual(views.answer_layout([f"Q{number}" for number in range(11, 21)]), ("tiles", 0))
+
+    def test_week_page_uses_the_chosen_layout(self):
+        self.login(self.student)
+        page = self.client.get(reverse("week", args=["week-a"])).content.decode()
+        self.assertIn('class="answers list', page)
+        self.assertIn('class="tabs"', page)

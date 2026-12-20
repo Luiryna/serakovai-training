@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load course_tags %}
+{% block title %}Программа{% endblock %}
+{% block content %}
+<h1>Программа практикума</h1>
+{% with weeks=outline.weeks|length modules=outline.modules|length %}
+<p class="lead">{{ weeks }} {{ weeks|ru_plural:"неделя,недели,недель" }}, {{ modules }} {{ modules|ru_plural:"модуль,модуля,модулей" }}, около {{ outline.total_hours }} {{ outline.total_hours|ru_plural:"часа,часов,часов" }}. Последняя неделя модуля выделена: на ней вы показываете его результат наставнику.</p>
+{% endwith %}
+
+{% if summary %}
+<div class="box grey">
+  <div class="row spread">
+    <strong>Принято недель: {{ summary.accepted }} из {{ summary.total }}</strong>
+    <span class="muted small">{% if summary.waiting %}На проверке: {{ summary.waiting }} · {% endif %}Записано часов: {{ summary.hours|floatformat:"-1" }}</span>
+  </div>
+  <div class="progress-bar" role="img" aria-label="Пройдено {{ summary.percent }} процентов"><span style="width: {{ summary.percent }}%"></span></div>
+  {% if summary.current %}<a href="{{ summary.current.get_absolute_url }}">Продолжить: неделя {{ summary.current.number }}. {{ summary.current.title }}</a>{% else %}<span>Все недели приняты.</span>{% endif %}
+</div>
+{% elif user.is_mentor %}
+<div class="box blue">Вы смотрите программу как наставник: так её видят ученики. Содержание меняется в разделе <a href="{% url 'admin:index' %}">«Управление курсом»</a>.</div>
+{% endif %}
+
+{% if not outline.weeks %}
+<div class="box orange">В программе пока нет недель. Администратор может загрузить содержание командой <code>python manage.py import_course content/course.json</code> или добавить его в разделе «Управление курсом».</div>
+{% endif %}
+
+<div class="modules">
+  {% for module in outline.modules %}
+  <section class="module" aria-label="Модуль {{ module.number }}. {{ module.title }}">
+    <div class="module-head"><span><span class="n">{{ module.number|pad2 }}</span>{{ module.title }}</span><span class="hours">{{ module.hours }} ч</span></div>
+    {% for week in module.week_list %}
+    <a class="week-row{% if week.is_show %} show{% endif %}" href="{{ week.get_absolute_url }}">
+      <span class="n">{{ week.number|pad2 }}</span>
+      <span class="title">{{ week.title }}</span>
+      <span class="meta">{% if week.status %}<span class="chip {{ week.status|status_class }}">{{ week.status_label }}</span>{% endif %}<span>{{ week.hours }} ч</span></span>
+    </a>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

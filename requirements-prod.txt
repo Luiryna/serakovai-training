@@ -1,0 +1,4 @@
+# Для сервера: веб-сервер приложения и драйвер PostgreSQL.
+-r requirements.txt
+gunicorn>=23,<26
+psycopg[binary]>=3.2,<4

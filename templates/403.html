@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Нет доступа{% endblock %}
+{% block content %}
+<h1>Сюда вам нельзя</h1>
+<p class="lead">Эта страница доступна другой роли или другому наставнику.</p>
+<p><a class="btn" href="{% url 'home' %}">На главную</a></p>
+{% endblock %}

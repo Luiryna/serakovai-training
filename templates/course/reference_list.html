@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Справка{% endblock %}
+{% block content %}
+<h1>Справка</h1>
+<p class="lead">Короткие объяснения простым языком. На нужную страницу ведёт ссылка из недели, но читать можно в любой момент.</p>
+{% if outline.references %}
+<table>
+  <thead><tr><th>Страница</th><th>О чём</th></tr></thead>
+  <tbody>
+  {% for page in outline.references %}
+    <tr><td><a href="{{ page.get_absolute_url }}"><strong>{{ page.title }}</strong></a></td><td>{{ page.lead }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Страниц справки пока нет.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<h1>Такой страницы нет</h1>
+<p class="lead">Возможно, неделю переименовали или сняли с публикации.</p>
+<p><a class="btn" href="{% url 'home' %}">На главную</a></p>
+{% endblock %}

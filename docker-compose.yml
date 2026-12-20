@@ -1,0 +1,14 @@
+# Запуск сайта одной командой: docker compose up -d --build
+# Настройки берутся из файла .env рядом, см. .env.example.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"   # наружу сайт отдаёт обратный прокси с HTTPS
+    volumes:
+      - practicum-data:/app/data   # база, загруженные файлы и файл ключей
+
+volumes:
+  practicum-data:

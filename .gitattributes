@@ -1,0 +1,6 @@
+# Скрипты для контейнера должны оставаться с переводами строк Unix, иначе они не запустятся.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+*.zip binary
+*.png binary

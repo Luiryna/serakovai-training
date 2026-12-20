@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+data
+staticfiles
+content/keys.json
+__pycache__
+*.pyc
+.claude
+.idea
+.vscode

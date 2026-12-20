@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Материалы{% endblock %}
+{% block content %}
+<h1>Материалы</h1>
+<p class="lead">Файлы для заданий: кадры, разметка, заготовки программ и инструменты проверки. Скачайте комплект один раз и распакуйте в отдельную папку.</p>
+{% if materials %}
+<table>
+  <thead><tr><th>Материал</th><th>Что внутри</th><th></th></tr></thead>
+  <tbody>
+  {% for material in materials %}
+    <tr>
+      <td><strong>{{ material.title }}</strong><br><span class="muted small">{{ material.filename }} · {{ material.file.size|filesizeformat }}</span></td>
+      <td>{{ material.description|linebreaksbr }}</td>
+      <td><a class="btn small" href="{% url 'material_download' material.pk %}">Скачать</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Материалы ещё не загружены. Администратор добавляет их в разделе «Управление курсом».</p>
+{% endif %}
+{% endblock %}

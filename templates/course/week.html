@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load course_tags %}
+{% block title %}Неделя {{ week.number }}. {{ week.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'plan' %}">Программа</a> / Модуль {{ week.module_number|pad2 }} / {{ week.module.short_title|default:week.module.title }}</div>
+<div class="strip" aria-hidden="true">{% for item in outline.weeks %}<i class="{% if item.number < week.number %}past{% elif item.number == week.number %}now{% endif %}"></i>{% endfor %}</div>
+
+<div class="week-title"><span class="n">{{ week.number|pad2 }}</span><h1>{{ week.title }}</h1></div>
+<p class="lead">{{ week.lead|ctext:outline }}</p>
+
+{% if is_student and progress %}
+<p><span class="chip {{ progress.status|status_class }}">{{ progress.get_status_display }}</span>
+  {% if progress.reviewed_at %}<span class="muted small">Проверил {{ progress.reviewed_by.display_name|default:"наставник" }}, {{ progress.reviewed_at|date:"d.m.Y" }}</span>{% endif %}</p>
+{% if progress.mentor_comment %}
+<div class="box {% if progress.status == 'returned' %}orange{% else %}grey{% endif %}">
+  <p class="label{% if progress.status == 'returned' %} accent{% endif %}">Комментарий наставника</p>
+  <p>{{ progress.mentor_comment|linebreaksbr }}</p>
+</div>
+{% endif %}
+{% endif %}
+
+{% include "course/_week_body.html" %}
+
+{% if steps %}
+<p class="label">Практика по шагам</p>
+<ol class="steps">
+  {% for step in steps %}
+  <li{% if is_student and checked|has:step.id %} class="step-done"{% endif %}>
+    {% if is_student %}
+    <form class="step-form" method="post" action="{% url 'step_toggle' step.id %}">{% csrf_token %}
+      <button class="step-check" type="submit" aria-pressed="{% if checked|has:step.id %}true{% else %}false{% endif %}" aria-label="Шаг {{ forloop.counter }}: отметить выполненным"{% if locked %} disabled{% endif %}></button>
+    </form>
+    {% else %}<span class="step-num"></span>{% endif %}
+    <div>{{ step.text|ctext:outline }}</div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% for command in week.command_list %}
+<div class="cmd"><code>{{ command }}</code><button type="button" data-copy="{{ command }}">Скопировать</button></div>
+{% endfor %}
+
+{% if week.note %}<div class="box grey" style="margin-top:12px">{{ week.note|ctext:outline }}</div>{% endif %}
+{% if week.extra %}<div class="prose" style="margin-top:12px">{{ week.extra|cmarkdown:outline }}</div>{% endif %}
+
+<p class="label accent">{% if week.is_show and week.module.show_title %}Показ модуля / {{ week.module.show_title }}{% else %}Что сдать{% endif %}</p>
+<p><strong>{{ week.due|ctext:outline }}</strong></p>
+
+<p class="label">Как проверить себя</p>
+<p>{{ week.self_check|ctext:outline }}</p>
+
+{% if week.hint %}<div class="box orange">{{ week.hint|ctext:outline }}</div>{% endif %}
+
+{% if links %}
+<div class="more-links"><span class="muted small"><strong>Дополнительно</strong></span>
+  {% for link in links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.title }}</a>{% endfor %}
+</div>
+{% endif %}
+
+<h2 id="tasks">Задания недели</h2>
+{% if not cards %}<p class="muted">У этой недели нет заданий на сайте. Результат покажите наставнику.</p>{% endif %}
+{% for card in cards %}
+{% with task=card.task submission=card.submission %}
+<section class="task" id="task-{{ task.id }}">
+  <h3>{{ task.title }}</h3>
+  <div class="flags">
+    {% if task.required %}<span class="chip work">обязательное</span>{% else %}<span class="chip">по желанию</span>{% endif %}
+    {% if task.kind == 'fields' %}<span class="chip">проверяется сразу</span>{% else %}<span class="chip">проверяет наставник</span>{% endif %}
+    {% if submission %}<span class="chip ok">ответ сохранён {{ submission.created_at|date:"d.m.Y H:i" }}</span>{% endif %}
+  </div>
+  {% if task.description %}<div class="prose">{{ task.description|cmarkdown:outline }}</div>{% endif %}
+
+  {% if is_student %}
+  <form method="post" action="{% url 'task_submit' task.id %}"{% if task.kind == 'report' %} enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    {% if task.kind == 'fields' %}
+      <div class="answers{% if card.compact %} compact{% endif %}">
+      {% for item in card.fields %}
+        <div class="answer">
+          <label for="f-{{ task.id }}-{{ item.field.key }}">{{ item.field.label }}</label>
+          {% if item.field.kind == 'choice' %}
+            <select id="f-{{ task.id }}-{{ item.field.key }}" name="f_{{ item.field.key }}"{% if locked %} disabled{% endif %}>
+              <option value="">выберите</option>
+              {% for option in item.field.option_list %}<option value="{{ option }}"{% if option == item.value %} selected{% endif %}>{{ option }}</option>{% endfor %}
+            </select>
+          {% else %}
+            <input type="text" id="f-{{ task.id }}-{{ item.field.key }}" name="f_{{ item.field.key }}" value="{{ item.value }}"{% if item.field.kind == 'number' %} inputmode="decimal"{% endif %} autocomplete="off"{% if locked %} disabled{% endif %}>
+          {% endif %}
+          {% if item.verdict is True %}<span class="mark ok" title="Верно">✓</span>{% elif item.verdict is False %}<span class="mark bad" title="Неверно">✗</span>{% else %}<span></span>{% endif %}
+        </div>
+      {% endfor %}
+      </div>
+      {% if card.show_score %}<p class="score">Верно {{ submission.correct }} из {{ submission.total }}.</p>
+      {% elif submission and task.feedback == 'hidden' %}<p class="muted">Ответы сохранены. Результат проверки увидит наставник.</p>{% endif %}
+    {% else %}
+      <div class="field">
+        <label for="text-{{ task.id }}">Ответ</label>
+        <textarea id="text-{{ task.id }}" name="text"{% if locked %} disabled{% endif %}>{{ submission.text|default:"" }}</textarea>
+      </div>
+      {% if task.allow_file %}
+      <div class="field">
+        <label for="file-{{ task.id }}">Файл</label>
+        {% if submission.file %}
+          <p class="small">Приложен: <a href="{% url 'submission_file' submission.id %}">{{ submission.file_name }}</a>
+          <input type="hidden" name="keep_file" value="1"></p>
+        {% endif %}
+        <input type="file" id="file-{{ task.id }}" name="file"{% if locked %} disabled{% endif %}>
+        <div class="help">Один файл. Несколько файлов упакуйте в архив .zip.{% if submission.file %} Новый файл заменит прежний.{% endif %}</div>
+      </div>
+      {% endif %}
+    {% endif %}
+    {% if not locked %}<button class="btn" type="submit">{% if submission %}Сохранить заново{% else %}Сохранить ответ{% endif %}</button>{% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endwith %}
+{% endfor %}
+
+{% if is_student %}
+<h2 id="progress">Сдача недели</h2>
+<form method="post" action="{% url 'week_update' week.slug %}" class="box grey">
+  {% csrf_token %}
+  {% if locked %}
+    {% if progress.status == 'submitted' %}
+      <p>Неделя на проверке у наставника с {{ progress.submitted_at|date:"d.m.Y H:i" }}. Пока она на проверке, ответы не меняются.</p>
+      <button class="btn ghost" type="submit" name="action" value="recall">Вернуть в работу</button>
+    {% else %}
+      <p>Неделя принята{% if progress.hours_spent %}. Записано часов: {{ progress.hours_spent|floatformat:"-1" }}{% endif %}.</p>
+    {% endif %}
+  {% else %}
+    <div class="row" style="align-items:flex-start">
+      <div class="field">
+        <label for="hours_spent">Потрачено часов</label>
+        <input type="text" id="hours_spent" name="hours_spent" inputmode="decimal" size="6" value="{{ progress.hours_spent|default_if_none:''|floatformat:'-1' }}">
+      </div>
+      <div class="field" style="flex:1; min-width:240px">
+        <label for="student_note">Заметка для наставника</label>
+        <textarea id="student_note" name="student_note" style="min-height:64px">{{ progress.student_note|default:"" }}</textarea>
+      </div>
+    </div>
+    {% if missing %}<p class="small muted">Чтобы сдать неделю, ответьте на обязательные задания: {% for task in missing %}«{{ task.title }}»{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+    <div class="row">
+      <button class="btn" type="submit" name="action" value="submit">Сдать неделю наставнику</button>
+      <button class="btn ghost" type="submit" name="action" value="save">Сохранить</button>
+      {% if progress.status == 'needs_stand' %}
+        <button class="btn ghost" type="submit" name="action" value="work">Стенд появился, вернуть в работу</button>
+      {% else %}
+        <button class="btn ghost" type="submit" name="action" value="stand">Нужен стенд</button>
+      {% endif %}
+    </div>
+  {% endif %}
+</form>
+{% elif user.is_mentor %}
+<div class="box blue">Вы смотрите неделю как наставник. Ученик на этом месте видит формы для ответов и кнопку «Сдать неделю».</div>
+{% endif %}
+
+<div class="pager">
+  <span>{% if previous %}<a href="{{ previous.get_absolute_url }}">← Неделя {{ previous.number }}. {{ previous.title }}</a>{% endif %}</span>
+  <span>{% if following %}<a href="{{ following.get_absolute_url }}">Неделя {{ following.number }}. {{ following.title }} →</a>{% endif %}</span>
+</div>
+{% endblock %}

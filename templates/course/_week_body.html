@@ -1,0 +1,16 @@
+{% load course_tags %}
+{# Текст недели: общий для страницы ученика и для страницы проверки. Нужны week, outline, steps, links. #}
+{% if week.need %}
+<p class="label">Понадобится <span class="muted" style="float:right">Около {{ week.hours }} {{ week.hours|ru_plural:"часа,часов,часов" }}</span></p>
+<p class="need">{{ week.need|ctext:outline }}</p>
+{% endif %}
+
+{% if week.theory_title or week.reference %}
+<div class="box blue">
+  {% if week.theory_title %}
+  <p><strong>{% if week.theory_url %}<a href="{{ week.theory_url }}" target="_blank" rel="noopener noreferrer">{{ week.theory_title }}</a>{% else %}{{ week.theory_title }}{% endif %}</strong></p>
+  {% endif %}
+  {% if week.theory_text %}<p>{{ week.theory_text|ctext:outline }}</p>{% endif %}
+  {% if week.reference %}<p>Справка на сайте: <a href="{{ week.reference.get_absolute_url }}"><strong>{{ week.reference.title }}</strong></a></p>{% endif %}
+</div>
+{% endif %}

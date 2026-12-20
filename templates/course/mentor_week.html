@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load course_tags %}
+{% block title %}{{ student.display_name }} · неделя {{ week.number }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'mentor_dashboard' %}">Ученики</a> / <a href="{% url 'mentor_student' student.pk %}">{{ student.display_name }}</a></div>
+<div class="week-title"><span class="n">{{ week.number|pad2 }}</span><h1>{{ week.title }}</h1></div>
+<p>
+  {% if progress %}<span class="chip {{ progress.status|status_class }}">{{ progress.get_status_display }}</span>
+    <span class="muted small">{% if progress.submitted_at %}Сдано {{ progress.submitted_at|date:"d.m.Y H:i" }} · {% endif %}{% if progress.hours_spent %}Часов: {{ progress.hours_spent|floatformat:"-1" }} · {% endif %}Изменено {{ progress.updated_at|date:"d.m.Y H:i" }}</span>
+  {% else %}<span class="chip">Не начато</span>{% endif %}
+  · <a href="{{ week.get_absolute_url }}">Открыть текст недели</a>
+</p>
+
+{% if progress.student_note %}
+<div class="box blue"><p class="label">Заметка ученика</p><p>{{ progress.student_note|linebreaksbr }}</p></div>
+{% endif %}
+
+<p class="label accent">{% if week.is_show and week.module.show_title %}Показ модуля / {{ week.module.show_title }}{% else %}Что сдать{% endif %}</p>
+<p><strong>{{ week.due|ctext:outline }}</strong></p>
+<p class="label">Как проверить</p>
+<p>{{ week.self_check|ctext:outline }}</p>
+
+{% if steps %}
+<p class="label">Шаги</p>
+<ol class="steps">
+  {% for step in steps %}
+  <li{% if checked|has:step.id %} class="step-done"{% endif %}>
+    <button class="step-check" type="button" aria-pressed="{% if checked|has:step.id %}true{% else %}false{% endif %}" aria-label="{% if checked|has:step.id %}Отмечен{% else %}Не отмечен{% endif %}" disabled></button>
+    <div>{{ step.text|ctext:outline }}</div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+<h2>Ответы на задания</h2>
+{% if not cards %}<p class="muted">У этой недели нет заданий на сайте.</p>{% endif %}
+{% for card in cards %}
+{% with task=card.task submission=card.submission %}
+<section class="task">
+  <h3>{{ task.title }}</h3>
+  <div class="flags">
+    {% if task.required %}<span class="chip work">обязательное</span>{% else %}<span class="chip">по желанию</span>{% endif %}
+    {% if submission %}<span class="chip ok">отправлено {{ submission.created_at|date:"d.m.Y H:i" }}</span>{% if card.attempts > 1 %}<span class="chip">попыток: {{ card.attempts }}</span>{% endif %}
+    {% else %}<span class="chip back">ответа нет</span>{% endif %}
+  </div>
+  {% if submission %}
+    {% if task.kind == 'fields' %}
+      {% if card.show_score %}<p class="score">Верно {{ submission.correct }} из {{ submission.total }}.</p>{% endif %}
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Вопрос</th><th>Ответ ученика</th><th>Ключ</th><th></th></tr></thead>
+        <tbody>
+        {% for item in card.fields %}
+          <tr>
+            <td>{{ item.field.label }}</td>
+            <td>{{ item.value|default:"—" }}</td>
+            <td class="key">{{ item.field.answer|default:"не проверяется" }}{% if item.field.also_accepted %}<br>допустимо: {{ item.field.also_accepted }}{% endif %}</td>
+            <td>{% if item.verdict is True %}<span class="mark ok">✓</span>{% elif item.verdict is False %}<span class="mark bad">✗</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    {% else %}
+      {% if submission.text %}<div class="box grey">{{ submission.text|linebreaksbr }}</div>{% endif %}
+      {% if submission.file %}<p>Файл: <a href="{% url 'submission_file' submission.id %}">{{ submission.file_name }}</a></p>{% endif %}
+    {% endif %}
+  {% endif %}
+</section>
+{% endwith %}
+{% endfor %}
+
+<h2>Решение наставника</h2>
+{% if progress %}
+<form method="post" class="box grey">
+  {% csrf_token %}
+  {% if progress.status != 'submitted' %}
+    <p class="small muted">{% if progress.status == 'accepted' %}Неделя уже принята. Решение можно изменить.{% elif progress.status == 'returned' %}Неделя возвращена ученику и ещё не сдана заново.{% else %}Ученик ещё не сдал неделю. Принять или вернуть её можно и сейчас.{% endif %}</p>
+  {% endif %}
+  <div class="field">
+    <label for="mentor_comment">Комментарий для ученика</label>
+    <textarea id="mentor_comment" name="mentor_comment">{{ progress.mentor_comment }}</textarea>
+    <div class="help">При возврате комментарий обязателен: напишите, что именно исправить.</div>
+  </div>
+  <div class="row">
+    <button class="btn" type="submit" name="action" value="accept">Принять неделю</button>
+    <button class="btn warn" type="submit" name="action" value="return">Вернуть на доработку</button>
+  </div>
+</form>
+{% else %}
+<p class="muted">Ученик ещё не начинал эту неделю.</p>
+{% endif %}
+
+<div class="pager">
+  <span>{% if previous %}<a href="{% url 'mentor_week' student.pk previous.slug %}">← Неделя {{ previous.number }}</a>{% endif %}</span>
+  <span>{% if following %}<a href="{% url 'mentor_week' student.pk following.slug %}">Неделя {{ following.number }} →</a>{% endif %}</span>
+</div>
+{% endblock %}

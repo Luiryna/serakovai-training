@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load course_tags %}
+{% block title %}Ученики{% endblock %}
+{% block content %}
+<h1>Ученики</h1>
+<p class="lead">{% if user.is_superuser %}Вы видите всех учеников.{% else %}Вы видите учеников, которых завели сами или которых вам назначил администратор.{% endif %}</p>
+
+<h2>Ждут проверки</h2>
+{% if queue %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Ученик</th><th>Неделя</th><th>Сдано</th><th></th></tr></thead>
+  <tbody>
+  {% for item in queue %}
+    <tr>
+      <td>{{ item.student.display_name }}</td>
+      <td>{{ item.week_number }}. {{ item.week.title }}</td>
+      <td>{{ item.submitted_at|date:"d.m.Y H:i" }}</td>
+      <td><a class="btn small" href="{% url 'mentor_week' item.student.pk item.week.slug %}">Проверить</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">Сейчас на проверке ничего нет.</p>
+{% endif %}
+
+<h2>Прогресс</h2>
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Ученик</th>{% if user.is_superuser %}<th>Наставник</th>{% endif %}<th>Принято</th><th>Сейчас</th><th>Часов</th><th>Последнее действие</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td><a href="{% url 'mentor_student' row.student.pk %}"><strong>{{ row.student.display_name }}</strong></a></td>
+      {% if user.is_superuser %}<td>{{ row.student.mentor.display_name|default:"не назначен" }}</td>{% endif %}
+      <td style="min-width:150px">{{ row.summary.accepted }} из {{ row.summary.total }}
+        <div class="progress-bar"><span style="width: {{ row.summary.percent }}%"></span></div></td>
+      <td>{% if row.summary.current %}Неделя {{ row.summary.current.number }}. {{ row.summary.current.title }}{% else %}Курс пройден{% endif %}</td>
+      <td>{{ row.summary.hours|floatformat:"-1" }}</td>
+      <td>{{ row.summary.last_activity|date:"d.m.Y H:i"|default:"ещё не начинал" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">Учеников пока нет. Заведите их на странице <a href="{% url 'students' %}">«Учётные записи»</a>.</p>
+{% endif %}
+{% endblock %}

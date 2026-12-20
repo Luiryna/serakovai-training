@@ -1,0 +1,55 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Практикум{% endblock %} · Практикум</title>
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{% url 'home' %}">ПРАКТИКУМ</a>
+    {% if user.is_authenticated and not user.must_change_password %}
+    <nav class="nav" aria-label="Разделы сайта">
+      {% with name=request.resolver_match.url_name %}
+      {% if user.is_mentor %}
+        <a href="{% url 'mentor_dashboard' %}" {% if name == 'mentor_dashboard' or name == 'mentor_student' or name == 'mentor_week' %}aria-current="page"{% endif %}>Ученики</a>
+      {% endif %}
+      <a href="{% url 'plan' %}" {% if name == 'plan' or name == 'week' %}aria-current="page"{% endif %}>Программа</a>
+      <a href="{% url 'reference_list' %}" {% if name == 'reference_list' or name == 'reference' %}aria-current="page"{% endif %}>Справка</a>
+      <a href="{% url 'materials' %}" {% if name == 'materials' %}aria-current="page"{% endif %}>Материалы</a>
+      <a href="{% url 'trainers' %}" {% if name == 'trainers' %}aria-current="page"{% endif %}>Тренажёры</a>
+      {% if user.is_mentor %}
+        <a href="{% url 'students' %}" {% if name == 'students' %}aria-current="page"{% endif %}>Учётные записи</a>
+        <a href="{% url 'admin:index' %}">Управление курсом</a>
+      {% endif %}
+      {% endwith %}
+    </nav>
+    {% endif %}
+    {% if user.is_authenticated %}
+    <div class="account">
+      <span>{{ user.display_name }} · {{ user.role_label }}</span>
+      <a href="{% url 'password_change' %}">Пароль</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkish" type="submit">Выйти</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    {% if messages %}
+    <ul class="messages" role="status">
+      {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">Все данные в заданиях учебные и придуманные. Рабочие данные и данные заказчиков на сайт не загружайте.</div>
+</footer>
+<script src="{% static 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

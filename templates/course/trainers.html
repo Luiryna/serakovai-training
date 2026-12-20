@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Тренажёры{% endblock %}
+{% block content %}
+<h1>Тренажёры</h1>
+<p class="lead">Три калькулятора для проверки своих расчётов. Сначала посчитайте сами, потом сверьтесь: так лучше запоминается.</p>
+
+<section class="trainer" id="iou">
+  <h2>Насколько совпали две рамки</h2>
+  <p>Введите углы двух рамок в пикселях кадра 960 × 540: левый верхний и правый нижний. Первая рамка — эталон, вторая — проверяемая.</p>
+  <svg class="canvas" id="iou-canvas" viewBox="0 0 960 540" role="img" aria-label="Две рамки на кадре"></svg>
+  <p class="label">Эталон</p>
+  <div class="inputs">
+    <div><label for="a-xtl">Слева, x</label><input type="text" inputmode="decimal" id="a-xtl" value="100"></div>
+    <div><label for="a-ytl">Сверху, y</label><input type="text" inputmode="decimal" id="a-ytl" value="100"></div>
+    <div><label for="a-xbr">Справа, x</label><input type="text" inputmode="decimal" id="a-xbr" value="200"></div>
+    <div><label for="a-ybr">Снизу, y</label><input type="text" inputmode="decimal" id="a-ybr" value="150"></div>
+  </div>
+  <p class="label">Проверяемая рамка</p>
+  <div class="inputs">
+    <div><label for="b-xtl">Слева, x</label><input type="text" inputmode="decimal" id="b-xtl" value="125"></div>
+    <div><label for="b-ytl">Сверху, y</label><input type="text" inputmode="decimal" id="b-ytl" value="100"></div>
+    <div><label for="b-xbr">Справа, x</label><input type="text" inputmode="decimal" id="b-xbr" value="225"></div>
+    <div><label for="b-ybr">Снизу, y</label><input type="text" inputmode="decimal" id="b-ybr" value="150"></div>
+  </div>
+  <div class="result" id="iou-result" role="status"></div>
+</section>
+
+<section class="trainer" id="formats">
+  <h2>Одна рамка в трёх форматах</h2>
+  <p>Введите размер кадра, углы рамки и класс. Тренажёр покажет запись в форматах CVAT, COCO и YOLO.</p>
+  <div class="inputs">
+    <div><label for="f-w">Ширина кадра</label><input type="text" inputmode="decimal" id="f-w" value="960"></div>
+    <div><label for="f-h">Высота кадра</label><input type="text" inputmode="decimal" id="f-h" value="540"></div>
+    <div><label for="f-cls">Класс</label><select id="f-cls"><option value="0">car, номер 0</option><option value="1">bus, номер 1</option><option value="2">truck, номер 2</option></select></div>
+  </div>
+  <div class="inputs">
+    <div><label for="f-xtl">Слева, x</label><input type="text" inputmode="decimal" id="f-xtl" value="120"></div>
+    <div><label for="f-ytl">Сверху, y</label><input type="text" inputmode="decimal" id="f-ytl" value="100"></div>
+    <div><label for="f-xbr">Справа, x</label><input type="text" inputmode="decimal" id="f-xbr" value="240"></div>
+    <div><label for="f-ybr">Снизу, y</label><input type="text" inputmode="decimal" id="f-ybr" value="154"></div>
+  </div>
+  <div class="result" id="formats-result" role="status"></div>
+</section>
+
+<section class="trainer" id="sample">
+  <h2>Что говорит выборка о партии</h2>
+  <p>Введите, сколько записей вы проверили и сколько ошибок нашли. Оценка грубая и с запасом: она показывает порядок величины, а не точное число.</p>
+  <div class="inputs">
+    <div><label for="s-n">Проверено записей</label><input type="text" inputmode="numeric" id="s-n" value="50"></div>
+    <div><label for="s-k">Найдено ошибок</label><input type="text" inputmode="numeric" id="s-k" value="4"></div>
+    <div><label for="s-total">Записей в партии</label><input type="text" inputmode="numeric" id="s-total" value="1000"></div>
+  </div>
+  <div class="result" id="sample-result" role="status"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/trainers.js' %}" defer></script>{% endblock %}
